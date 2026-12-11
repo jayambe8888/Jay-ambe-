@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jay Ambe Powder Industries - Professional Ledger</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', 'Segoe UI', Arial, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header-title {
+            text-align: center;
+            color: #1a365d;
+            margin-bottom: 5px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .header-subtitle {
+            text-align: center;
+            color: #4a5568;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        .account-section {
+            background: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 170px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .btn-container {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        .btn-primary { background-color: #2b6cb0; color: white; }
+        .btn-primary:hover { background-color: #2c5282; }
+        .btn-success { background-color: #2f855a; color: white; }
+        .btn-success:hover { background-color: #22543d; }
+        .btn-danger { background-color: #c53030; color: white; }
+        .btn-danger:hover { background-color: #9b2c2c; }
+        .btn-info { background-color: #6b46c1; color: white; }
+        .btn-info:hover { background-color: #553c9a; }
+        .btn-warning { background-color: #dd6b20; color: white; }
+        .btn-warning:hover { background-color: #c05621; }
+
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+        .excel-table th, .excel-table td {
+            border: 1px solid #4a5568; 
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .excel-table th {
+            background-color: #edf2f7;
+            color: #1a202c;
+            font-weight: bold;
+        }
+        .excel-table tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+        .action-btn {
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 2px;
+        }
+        .delete-btn {
+            background-color: #fed7d7;
+            color: #9b2c2c;
+            border: 1px solid #feb2b2;
+        }
+        .delete-btn:hover { background-color: #feb2b2; }
+        
+        .edit-btn {
+            background-color: #feebc8;
+            color: #c05621;
+            border: 1px solid #fbd38d;
+        }
+        .edit-btn:hover { background-color: #fbd38d; }
+
+        .customer-meta {
+            background: #f7fafc;
+            padding: 12px;
+            border: 1px solid #4a5568;
+            border-bottom: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d3748;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #pdf-content { padding: 10px; }
+        .general-list-section { display: none; margin-top: 30px; border-top: 2px dashed #cbd5e0; padding-top: 20px; }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            .no-print, .no-pdf, .btn-container, .account-section, #entry-form-container {
+                display: none !important;
+            }
+            .excel-table th, .excel-table td {
+                border: 1px solid #000 !important;
+            }
+            .general-list-section {
+                border-top: none;
+                padding-top: 0;
+            }
+            @page {
+                size: auto;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="pdf-content">
+        <div class="header-title">Jay Ambe Powder Industries</div>
+        <div class="header-subtitle">જોબ વર્ક ગ્રાહક ખાતાવહી (Job Work Ledger)</div>
+
+        <div class="account-section no-print">
+            <div class="form-group" style="flex: 1.5;">
+                <label for="customer-select">ગ્રાહક ખાતું પસંદ કરો:</label>
+                <div style="display: flex; gap: 5px;">
+                    <select id="customer-select" onchange="loadCustomerData()">
+                        <option value="">-- સિલેક્ટ કરો --</option>
+                    </select>
+                    <button class="btn-danger" onclick="deleteCustomerAccount()" style="padding: 10px; font-size: 12px; white-space: nowrap;">ખાતું ડિલીટ કરો</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="new-customer-name">નવા ગ્રાહકનું નામ:</label>
+                <input type="text" id="new-customer-name" placeholder="નામ લખો">
+            </div>
+            <div class="form-group">
+                <label for="new-customer-phone">મોબાઈલ નંબર:</label>
+                <input type="text" id="new-customer-phone" placeholder="નંબર લખો">
+            </div>
+            <div>
+                <button class="btn-primary" onclick="createNewAccount()">નવું ખાતું બનાવો</button>
+            </div>
+        </div>
+
+        <div id="entry-form-container" class="no-print" style="display: none; background: #f7fafc; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #cbd5e0;">
+            <h4 id="form-title" style="margin-top:0; color:#2b6cb0; margin-bottom: 10px;">નવી જોબ વર્ક એન્ટ્રી ઉમેરો</h4>
+            <input type="hidden" id="editing-index" value="-1">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <input type="date" id="entry-date" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; width: 130px;">
+                <input type="text" id="item-details" placeholder="માલ ની વિગત (લાવ્યા/પરત)" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; flex: 1.5; min-width: 140px;">
+                <input type="number" id="weight-in" placeholder="આવેલ માલ (Kg)" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; flex: 1; min-width: 90px;">
+                <input type="number" id="weight-out" placeholder="લઈ ગયેલ માલ (Kg)" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; flex: 1; min-width: 90px;">
+                <input type="number" id="total-amount" placeholder="માલના પૈસા (+)" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; flex: 1; min-width: 90px;">
+                <input type="number" id="paid-amount" placeholder="જમા પૈસા (-)" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; flex: 1; min-width: 90px;">
+                <select id="payment-mode" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; width: 100px;">
+                    <option value="-">-</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Online">Online</option>
+                </select>
+                <button id="submit-btn" class="btn-success" onclick="saveEntryRow()">રો ઉમેરો</button>
+                <button id="cancel-edit-btn" class="btn-danger" onclick="resetForm()" style="display: none;">કેન્સલ</button>
+            </div>
+        </div>
+
+        <div id="ledger-table-container" style="display: none;">
+            <div class="customer-meta">
+                <span id="pdf-cust-name">ગ્રાહકનું નામ: -</span>
+                <span id="pdf-cust-phone">મોબાઈલ નંબર: -</span>
+                <div class="no-print" style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                    <label for="filter-month" style="font-size: 14px; font-weight: bold; color: #2d3748;">મહિનો પસંદ કરો:</label>
+                    <select id="filter-month" onchange="refreshTable()" style="padding: 5px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 14px;">
+                        <option value="ALL">બધા મહિના (All)</option>
+                    </select>
+                </div>
+            </div>
+            <table class="excel-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">તારીખ</th>
+                        <th style="width: 18%;">માલ ની વિગત</th>
+                        <th style="width: 10%;">આવેલ માલ વજન</th>
+                        <th style="width: 10%;">લઈ ગયેલ માલ વજન</th>
+                        <th style="width: 10%;">માલના પૈસા (+)</th>
+                        <th style="width: 10%;">જમા પૈસા (-)</th>
+                        <th style="width: 10%;">જમા વિગત</th>
+                        <th style="width: 12%;">કુલ બાકી પૈસા</th>
+                        <th class="no-print" style="width: 10%;">એક્શન</th>
+                    </tr>
+                </thead>
+                <tbody id="ledger-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="btn-container no-print">
+        <button class="btn-success" onclick="saveToLocalStorage()">💾 Save ડેટા</button>
+        <button class="btn-primary" onclick="printLedger()">🖨️ ખાતાવહી પ્રિન્ટ / PDF ડાઉનલોડ</button>
+        <button class="btn-info" onclick="downloadPDF()">📄 HTML PDF ડાઉનલોડ</button>
+        <button class="btn-warning" onclick="generateGeneralList()">📊 બધા ગ્રાહકોનું જનરલ લિસ્ટ જુઓ</button>
+        <button class="btn-danger" onclick="clearCurrentPage()">📄 New Page (સાફ કરો)</button>
+    </div>
+
+    <div id="general-list-section" class="general-list-section">
+        <div id="general-pdf-content" style="background: white; padding: 15px;">
+            <h2 style="text-align: center; color: #2c5282; margin-bottom: 5px; font-weight: bold;">Jay Ambe Powder Industries</h2>
+            <h4 style="text-align: center; color: #4a5568; margin-top: 0; margin-bottom: 15px;">બધા ગ્રાહકોનું જનરલ લિસ્ટ અને જમા/બાકી રકમ (General Balance Sheet)</h4>
+            <table class="excel-table">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">ક્રમ</th>
+                        <th style="width: 34%;">ગ્રાહકનું નામ</th>
+                        <th style="width: 20%;">મોબાઈલ નંબર</th>
+                        <th style="width: 19%;">કુલ જમા રકમ (Paid)</th>
+                        <th style="width: 19%;">કુલ બાકી રકમ (Due)</th>
+                    </tr>
+                </thead>
+                <tbody id="general-list-body"></tbody>
+            </table>
+        </div>
+        <div class="btn-container no-print">
+            <button class="btn-primary" onclick="printGeneralList()">🖨️ જનરલ લિસ્ટ પ્રિન્ટ કરો</button>
+            <button class="btn-info" onclick="downloadGeneralPDF()">📄 જનરલ લિસ્ટ PDF ડાઉનલોડ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let storeData = JSON.parse(localStorage.getItem('jayAmbeV5Data')) || {};
+
+    updateCustomerDropdown();
+    document.getElementById('entry-date').valueAsDate = new Date();
+
+    function updateCustomerDropdown() {
+        const select = document.getElementById('customer-select');
+        select.innerHTML = '<option value="">-- સિલેક્ટ કરો --</option>';
+        for (let custId in storeData) {
+            let option = document.createElement('option');
+            option.value = custId;
+            option.textContent = `${storeData[custId].name} (${storeData[custId].phone})`;
+            select.appendChild(option);
+        }
+    }
+
+    function createNewAccount() {
+        const name = document.getElementById('new-customer-name').value.trim();
+        const phone = document.getElementById('new-customer-phone').value.trim();
+
+        if (!name || !phone) {
+            alert("ગ્રાહકનું નામ અને નંબર લખવો જરૂરી છે.");
+            return;
+        }
+
+        const custId = 'cust_' + Date.now();
+        storeData[custId] = { name: name, phone: phone, entries: [] };
+
+        saveToLocalStorageSilently();
+        updateCustomerDropdown();
+        document.getElementById('customer-select').value = custId;
+        loadCustomerData();
+
+        document.getElementById('new-customer-name').value = '';
+        document.getElementById('new-customer-phone').value = '';
+    }
+
+    function deleteCustomerAccount() {
+        const custId = document.getElementById('customer-select').value;
+        if (!custId) {
+            alert("પહેલા કોઈ ગ્રાહક પસંદ કરો જેને ડિલીટ કરવો હોય.");
+            return;
+        }
+        if (confirm(`શું તમે ખરેખર "${storeData[custId].name}" નું આખું ખાતું ડિલીટ કરવા માંગો છો?`)) {
+            delete storeData[custId];
+            saveToLocalStorageSilently();
+            updateCustomerDropdown();
+            document.getElementById('entry-form-container').style.display = 'none';
+            document.getElementById('ledger-table-container').style.display = 'none';
+            alert("ખાતું ડિલીટ થયું છે.");
+        }
+    }
+
+    function loadCustomerData() {
+        const custId = document.getElementById('customer-select').value;
+        const formContainer = document.getElementById('entry-form-container');
+        const tableContainer = document.getElementById('ledger-table-container');
+        
+        resetForm();
+
+        if (!custId) {
+            formContainer.style.display = 'none';
+            tableContainer.style.display = 'none';
+            return;
+        }
+
+        formContainer.style.display = 'block';
+        tableContainer.style.display = 'block';
+
+        const customer = storeData[custId];
+        document.getElementById('pdf-cust-name').textContent = "ગ્રાહકનું નામ: " + customer.name;
+        document.getElementById('pdf-cust-phone').textContent = "મોબાઈલ નંબર: " + customer.phone;
+
+        updateMonthDropdown(customer.entries);
+        refreshTable();
+    }
+
+    function updateMonthDropdown(entries) {
+        const monthSelect = document.getElementById('filter-month');
+        const currentVal = monthSelect.value;
+        monthSelect.innerHTML = '<option value="ALL">બધા મહિના (All)</option>';
+        
+        const months = new Set();
+        entries.forEach(e => {
+            if (e.date && e.date !== '-') {
+                let ym = e.date.substring(0, 7); // YYYY-MM
+                months.add(ym);
+            }
+        });
+
+        const sortedMonths = Array.from(months).sort().reverse();
+        const monthNames = ["", "જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઓગસ્ટ", "સપ્ટેમ્બર", "ઓક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"];
+
+        sortedMonths.forEach(ym => {
+            let [y, m] = ym.split('-');
+            let mName = monthNames[parseInt(m, 10)] || m;
+            let opt = document.createElement('option');
+            opt.value = ym;
+            opt.textContent = `${mName} ${y}`;
+            monthSelect.appendChild(opt);
+        });
+
+        if (months.has(currentVal) || currentVal === 'ALL') {
+            monthSelect.value = currentVal;
+        } else {
+            monthSelect.value = 'ALL';
+        }
+    }
+
+    function refreshTable() {
+        const custId = document.getElementById('customer-select').value;
+        const tbody = document.getElementById('ledger-body');
+        tbody.innerHTML = '';
+        
+        if (!custId || !storeData[custId]) return;
+
+        const entries = storeData[custId].entries;
+        const selectedMonth = document.getElementById('filter-month').value;
+
+        let runningRemaining = 0;
+        let processedEntries = entries.map((entry, index) => {
+            let total = parseFloat(entry.total) || 0;
+            let paid = parseFloat(entry.paid) || 0;
+            runningRemaining = runningRemaining + total - paid;
+            return { ...entry, remaining: runningRemaining, originalIndex: index };
+        });
+
+        let displayEntries = processedEntries;
+        if (selectedMonth !== 'ALL') {
+            displayEntries = processedEntries.filter(entry => {
+                return entry.date && entry.date.startsWith(selectedMonth);
+            });
+        }
+
+        if (displayEntries.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #718096; padding: 20px;">આ મહિનામાં કોઈ એન્ટ્રી ઉપલબ્ધ નથી.</td></tr>`;
+            return;
+        }
+
+        displayEntries.forEach((entry) => {
+            renderEntryRow(entry, entry.originalIndex);
+        });
+    }
+
+    function saveEntryRow() {
+        const custId = document.getElementById('customer-select').value;
+        if (!custId) return;
+
+        const date = document.getElementById('entry-date').value || '-';
+        const details = document.getElementById('item-details').value.trim() || '-';
+        const weightIn = document.getElementById('weight-in').value || '0';
+        const weightOut = document.getElementById('weight-out').value || '0';
+        const total = document.getElementById('total-amount').value || '0';
+        const paid = document.getElementById('paid-amount').value || '0';
+        const mode = document.getElementById('payment-mode').value;
+        const editIndex = parseInt(document.getElementById('editing-index').value);
+
+        const newEntry = { date, details, weightIn, weightOut, total, paid, mode, remaining: 0 };
+        
+        if (editIndex >= 0) {
+            storeData[custId].entries[editIndex] = newEntry;
+        } else {
+            storeData[custId].entries.push(newEntry);
+        }
+        
+        saveToLocalStorageSilently();
+        updateMonthDropdown(storeData[custId].entries);
+        refreshTable();
+        resetForm();
+    }
+
+    function editEntry(index) {
+        const custId = document.getElementById('customer-select').value;
+        if (!custId || !storeData[custId].entries[index]) return;
+
+        const entry = storeData[custId].entries[index];
+
+        document.getElementById('editing-index').value = index;
+        document.getElementById('entry-date').value = entry.date !== '-' ? entry.date : '';
+        document.getElementById('item-details').value = entry.details !== '-' ? entry.details : '';
+        document.getElementById('weight-in').value = entry.weightIn !== '0' ? entry.weightIn : '';
+        document.getElementById('weight-out').value = entry.weightOut !== '0' ? entry.weightOut : '';
+        document.getElementById('total-amount').value = entry.total !== '0' ? entry.total : '';
+        document.getElementById('paid-amount').value = entry.paid !== '0' ? entry.paid : '';
+        document.getElementById('payment-mode').value = entry.mode;
+
+        document.getElementById('form-title').textContent = "એન્ટ્રી માં સુધારો કરો (Edit Entry)";
+        document.getElementById('form-title').style.color = "#c05621";
+        document.getElementById('submit-btn').textContent = "અપડેટ કરો";
+        document.getElementById('submit-btn').className = "btn-warning";
+        document.getElementById('cancel-edit-btn').style.display = "inline-block";
+
+        document.getElementById('entry-form-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('editing-index').value = "-1";
+        document.getElementById('entry-date').valueAsDate = new Date();
+        document.getElementById('item-details').value = '';
+        document.getElementById('weight-in').value = '';
+        document.getElementById('weight-out').value = '';
+        document.getElementById('total-amount').value = '';
+        document.getElementById('paid-amount').value = '';
+        document.getElementById('payment-mode').value = '-';
+
+        document.getElementById('form-title').textContent = "નવી જોબ વર્ક એન્ટ્રી ઉમેરો";
+        document.getElementById('form-title').style.color = "#2b6cb0";
+        document.getElementById('submit-btn').textContent = "રો ઉમેરો";
+        document.getElementById('submit-btn').className = "btn-success";
+        document.getElementById('cancel-edit-btn').style.display = "none";
+    }
+
+    function renderEntryRow(entry, index) {
+        const tbody = document.getElementById('ledger-body');
+        const tr = document.createElement('tr');
+
+        const wIn = entry.weightIn > 0 ? entry.weightIn + ' Kg' : '-';
+        const wOut = entry.weightOut > 0 ? entry.weightOut + ' Kg' : '-';
+        const tAmt = entry.total > 0 ? '₹' + entry.total : '-';
+        const pAmt = entry.paid > 0 ? '₹' + entry.paid : '-';
+        const rAmt = entry.remaining !== 0 ? '₹' + entry.remaining : '₹0';
+        const pMode = entry.paid > 0 ? entry.mode : '-';
+
+        tr.innerHTML = `
+            <td>${entry.date}</td>
+            <td style="text-align: left; padding-left: 15px;">${entry.details}</td>
+            <td>${wIn}</td>
+            <td>${wOut}</td>
+            <td>${tAmt}</td>
+            <td>${pAmt}</td>
+            <td style="font-weight: bold; color: ${pMode === 'Online' ? '#3182ce' : '#dd6b20'}">${pMode}</td>
+            <td style="font-weight: bold; color: ${entry.remaining > 0 ? '#c53030' : '#2f855a'}">${rAmt}</td>
+            <td class="no-print">
+                <button class="action-btn edit-btn" onclick="editEntry(${index})">Edit</button>
+                <button class="action-btn delete-btn" onclick="deleteEntry(${index})">X</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function deleteEntry(index) {
+        const custId = document.getElementById('customer-select').value;
+        if(confirm("શું આ રો ડિલીટ કરવી છે?")) {
+            storeData[custId].entries.splice(index, 1);
+            saveToLocalStorageSilently();
+            updateMonthDropdown(storeData[custId].entries);
+            refreshTable();
+            resetForm();
+        }
+    }
+
+    function generateGeneralList() {
+        const section = document.getElementById('general-list-section');
+        const tbody = document.getElementById('general-list-body');
+        tbody.innerHTML = '';
+        
+        let count = 1;
+        let totalMarketPaid = 0;
+        let totalMarketUdhaar = 0;
+        let hasData = false;
+
+        for (let custId in storeData) {
+            hasData = true;
+            let customer = storeData[custId];
+            let runningRemaining = 0;
+            let totalPaid = 0;
+            
+            customer.entries.forEach(entry => {
+                let total = parseFloat(entry.total) || 0;
+                let paid = parseFloat(entry.paid) || 0;
+                runningRemaining = runningRemaining + total - paid;
+                totalPaid += paid;
+            });
+            
+            totalMarketPaid += totalPaid;
+            totalMarketUdhaar += runningRemaining;
+
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${count++}</td>
+                <td style="text-align: left; padding-left: 20px;">${customer.name}</td>
+                <td>${customer.phone}</td>
+                <td style="font-weight: bold; color: #2b6cb0;">₹${totalPaid}</td>
+                <td style="font-weight: bold; color: ${runningRemaining > 0 ? '#c53030' : '#2f855a'}">₹${runningRemaining}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        if(!hasData) {
+            tbody.innerHTML = `<tr><td colspan="5">કોઈ ગ્રાહકનો ડેટા ઉપલબ્ધ નથી.</td></tr>`;
+        } else {
+            let totalTr = document.createElement('tr');
+            totalTr.style.background = "#edf2f7";
+            totalTr.innerHTML = `
+                <td colspan="3" style="text-align: right; font-weight: bold; padding-right: 20px;">માર્કેટમાંથી કુલ સરવાળો:</td>
+                <td style="font-weight: bold; color: #2b6cb0; font-size: 15px;">₹${totalMarketPaid}</td>
+                <td style="font-weight: bold; color: #c53030; font-size: 15px;">₹${totalMarketUdhaar}</td>
+            `;
+            tbody.appendChild(totalTr);
+        }
+
+        section.style.display = 'block';
+        section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function saveToLocalStorageSilently() {
+        localStorage.setItem('jayAmbeV5Data', JSON.stringify(storeData));
+    }
+
+    function saveToLocalStorage() {
+        saveToLocalStorageSilently();
+        alert("બધો જ ડેટા સેવ (Save) થઈ ગયો છે!");
+    }
+
+    function clearCurrentPage() {
+        if(confirm("શું સ્ક્રીન સાફ કરવી છે?")) {
+            document.getElementById('customer-select').value = '';
+            document.getElementById('entry-form-container').style.display = 'none';
+            document.getElementById('ledger-table-container').style.display = 'none';
+            document.getElementById('general-list-section').style.display = 'none';
+            resetForm();
+        }
+    }
+
+    function printLedger() {
+        const custId = document.getElementById('customer-select').value;
+        if (!custId) { alert("પહેલા કોઈ ગ્રાહક પસંદ કરો."); return; }
+        
+        document.getElementById('general-list-section').style.display = 'none';
+        window.print();
+    }
+
+    function printGeneralList() {
+        const tableContainer = document.getElementById('ledger-table-container');
+        tableContainer.style.display = 'none';
+        
+        window.print();
+        
+        tableContainer.style.display = 'block';
+    }
+
+    function downloadPDF() {
+        const custId = document.getElementById('customer-select').value;
+        if (!custId) { alert("પહેલા કોઈ ગ્રાહક પસંદ કરો."); return; }
+        const element = document.getElementById('pdf-content');
+        const opt = {
+            margin: 10,
+            filename: `Jay_Ambe_JobWork_${storeData[custId].name}.pdf`,
+            html2canvas: { scale: 2, ignoreElements: (el) => el.classList.contains('no-print') },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function downloadGeneralPDF() {
+        const element = document.getElementById('general-pdf-content');
+        const opt = {
+            margin:       15,
+            filename:     `Jay_Ambe_General_List.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+</body>
+</html>
